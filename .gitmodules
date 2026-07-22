@@ -1,0 +1,6 @@
+[submodule "reference/X-Band-Decoders"]
+	path = reference/X-Band-Decoders
+	url = https://github.com/altillimity/X-Band-Decoders.git
+[submodule "reference/gr-satellites"]
+	path = reference/gr-satellites
+	url = https://github.com/daniestevez/gr-satellites.git

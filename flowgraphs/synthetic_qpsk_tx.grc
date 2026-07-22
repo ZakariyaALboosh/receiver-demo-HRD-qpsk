@@ -1,0 +1,193 @@
+options:
+  parameters:
+    author: OpenAI Codex
+    category: '[X-Band Demo]'
+    cmake_opt: ''
+    comment: Stock-block synthetic source for the published HRD receiver
+    copyright: ''
+    description: 15 MSymbol/s QPSK with RRC shaping, simulated Doppler, and AWGN
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: synthetic_qpsk_tx
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Synthetic 15 MSymbol/s QPSK Transmitter
+    window_size: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Output complex sample rate
+    value: 25e6
+  states: {coordinate: [160, 12], rotation: 0, state: enabled}
+- name: symb_rate
+  id: variable
+  parameters:
+    comment: QPSK symbol rate
+    value: 15e6
+  states: {coordinate: [272, 12], rotation: 0, state: enabled}
+- name: interpolation
+  id: variable
+  parameters:
+    comment: Rational interpolation factor
+    value: '5'
+  states: {coordinate: [384, 12], rotation: 0, state: enabled}
+- name: decimation
+  id: variable
+  parameters:
+    comment: Rational decimation factor
+    value: '3'
+  states: {coordinate: [496, 12], rotation: 0, state: enabled}
+- name: duration
+  id: variable
+  parameters:
+    comment: Seconds
+    value: '0.2'
+  states: {coordinate: [608, 12], rotation: 0, state: enabled}
+- name: symbol_source
+  id: blocks_vector_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Known balanced repeating QPSK indices
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    repeat: 'True'
+    tags: '[]'
+    type: byte
+    vector: '[0, 1, 3, 2, 0, 3, 1, 2, 2, 1, 0, 3, 1, 1, 2, 0, 3, 0, 2, 3, 1, 0, 0, 2, 3, 2, 1, 3, 0, 1, 2, 3, 3, 0, 1, 2, 0, 2, 1, 3, 2, 0, 3, 1, 1, 3, 0, 2, 3, 2, 2, 1, 0, 3, 1, 0, 2, 1, 3, 0, 3, 2, 1]'
+    vlen: '1'
+  states: {coordinate: [24, 132], rotation: 0, state: enabled}
+- name: qpsk_mapper
+  id: digital_chunks_to_symbols_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Unit-energy Gray-ordered QPSK
+    dimension: '1'
+    in_type: byte
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    out_type: complex
+    symbol_table: '[0.70710678+0.70710678j, -0.70710678+0.70710678j, -0.70710678-0.70710678j, 0.70710678-0.70710678j]'
+  states: {coordinate: [200, 132], rotation: 0, state: enabled}
+- name: rrc_resampler
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: RRC pulse shaping at the 75 MS/s interpolation rate, then decimate to 25 MS/s
+    decim: decimation
+    fbw: '0'
+    interp: interpolation
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: firdes.root_raised_cosine(interpolation, symb_rate*interpolation, symb_rate, 0.7, 55)
+    type: ccf
+  states: {coordinate: [400, 132], rotation: 0, state: enabled}
+- name: doppler_simulator
+  id: satellites_doppler_correction
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: The simulation file is the sign inverse of the correction profile
+    file: data/doppler_simulation.txt
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    t0: '0'
+    timesync_tag: '""'
+  states: {coordinate: [624, 132], rotation: 0, state: enabled}
+- name: gaussian_noise
+  id: analog_fastnoise_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: '0.02'
+    comment: Low-level deterministic Gaussian noise
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    noise_type: analog.GR_GAUSSIAN
+    samples: '8192'
+    seed: '2026'
+    type: complex
+  states: {coordinate: [624, 260], rotation: 0, state: enabled}
+- name: signal_plus_noise
+  id: blocks_add_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: complex
+    vlen: '1'
+  states: {coordinate: [840, 148], rotation: 0, state: enabled}
+- name: sample_limit
+  id: blocks_head
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Exactly 0.2 seconds at 25 MS/s
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: int(samp_rate*duration)
+    type: complex
+    vlen: '1'
+  states: {coordinate: [976, 148], rotation: 0, state: enabled}
+- name: complex_to_ishort
+  id: blocks_complex_to_interleaved_short
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Signed int16 interleaved IQ
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale_factor: '100.0'
+    vector_output: 'False'
+  states: {coordinate: [1120, 148], rotation: 0, state: enabled}
+- name: iq_file_sink
+  id: blocks_file_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    append: 'False'
+    comment: Native-endian signed int16 I,Q,I,Q file
+    file: data/synthetic_iq.s16
+    type: short
+    unbuffered: 'False'
+    vlen: '1'
+  states: {coordinate: [1320, 148], rotation: 0, state: enabled}
+
+connections:
+- [symbol_source, '0', qpsk_mapper, '0']
+- [qpsk_mapper, '0', rrc_resampler, '0']
+- [rrc_resampler, '0', doppler_simulator, '0']
+- [doppler_simulator, '0', signal_plus_noise, '0']
+- [gaussian_noise, '0', signal_plus_noise, '1']
+- [signal_plus_noise, '0', sample_limit, '0']
+- [sample_limit, '0', complex_to_ishort, '0']
+- [complex_to_ishort, '0', iq_file_sink, '0']
+
+metadata:
+  file_format: 1

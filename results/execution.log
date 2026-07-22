@@ -1,0 +1,61 @@
+== X-band synthetic physical-layer receiver demo ==
+Project: /root/xband_receiver_demo
+Started: 2026-07-22T11:56:43Z
+GNU Radio version: 3.10.12.0
+GNU Radio Python loaded: /root/miniconda3/lib/python3.14/site-packages/gnuradio/gr/__init__.py
+gr-satellites loaded: True (/root/miniconda3/lib/python3.14/site-packages/satellites/__init__.py)
+X-Band-Decoders commit: 7a34c0f682f7130759825d86a5871e380f124e84
+gr-satellites commit: b8b227d456a6c7e65a590dfb8f00e80e89d86a3c
+== Generate opposite-sign Doppler profiles ==
+Generated 201 Doppler points over 0.200 s
+Correction endpoints: 150000.0 Hz to -150000.0 Hz
+Simulation endpoints: -150000.0 Hz to 150000.0 Hz
+Maximum opposite-sign profile error: 0 Hz
+== Compile GRC flowgraphs ==
+<<< Welcome to GNU Radio Companion Compiler 3.10.12.0 >>>
+
+Block paths:
+	/root/.local/state/gnuradio
+	/root/miniconda3/share/gnuradio/grc/blocks
+
+>>> Loading: /root/xband_receiver_demo/flowgraphs/synthetic_qpsk_tx.grc
+>>> Generating: /root/xband_receiver_demo/flowgraphs/synthetic_qpsk_tx.py
+>>> Warning: This flow graph may not have flow control: no audio or RF hardware blocks found. Add a Misc->Throttle block to your flow graph to avoid CPU congestion.
+<<< Welcome to GNU Radio Companion Compiler 3.10.12.0 >>>
+
+Block paths:
+	/root/.local/state/gnuradio
+	/root/miniconda3/share/gnuradio/grc/blocks
+
+>>> Loading: /root/xband_receiver_demo/flowgraphs/HRD Demodulator.grc
+>>> Generating: /root/xband_receiver_demo/flowgraphs/hrd_demod.py
+>>> Warning: The block 'blocks_throttle_0' is deprecated.
+== Run generated synthetic transmitter ==
+Generated IQ: data/synthetic_iq.s16 (20000000 bytes; 5,000,000 complex samples)
+== Run generated published receiver ==
+This plugin does not support propagateSizeHints()
+Receiver reached EOF; closing retained Qt event loop gracefully.
+results/before_doppler.c64 40000000 bytes
+results/after_doppler.c64 40000000 bytes
+results/recovered_soft_symbols.i8 5999974 bytes
+== Plot and verify results ==
+Before-correction tracked frequency RMS: 106223.8 Hz
+After-correction tracked frequency RMS: 0.0 Hz
+Doppler correction visibly centered signal: True
+Four QPSK constellation clusters recovered: True
+Constellation RMS cluster spread: 0.0395
+Acceptance checks passed.
+== Generated outputs ==
+data/doppler_correction.txt 4618 bytes
+data/doppler_simulation.txt 4619 bytes
+data/synthetic_iq.s16 20000000 bytes
+results/after_correction_waterfall.png 97625 bytes
+results/after_doppler.c64 40000000 bytes
+results/before_correction_waterfall.png 277217 bytes
+results/before_doppler.c64 40000000 bytes
+results/doppler_profile.png 74508 bytes
+results/execution.log 2249 bytes
+results/metrics.json 834 bytes
+results/recovered_constellation.png 56259 bytes
+results/recovered_soft_symbols.i8 5999974 bytes
+Completed: 2026-07-22T11:57:07Z
